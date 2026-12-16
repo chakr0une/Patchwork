@@ -21,15 +21,13 @@ def main():
     args = parser.parse_args()
     # Now we can access `args.user_prompt`
 
+    messages = [
+        {"role": "user", "content": args.user_prompt},
+    ]
 
     response = client.chat.completions.create(
         model="openrouter/free",
-        messages=[
-            {
-                "role": "user",
-                "content": args.user_prompt,
-            }
-        ],
+        messages= messages,
     )
 
     if not response.usage == None:
