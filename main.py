@@ -25,7 +25,10 @@ def main():
         ],
     )
 
-    print(response.choices[0].message.content)
+    if not response.usage == None:
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
+    print(f" Response: {response.choices[0].message.content}")
 
 
 if __name__ == "__main__":
