@@ -18,8 +18,8 @@ def main():
 
     parser = argparse.ArgumentParser(description='Chatbot')
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
-    # Now we can access `args.user_prompt`
 
     messages = [
         {"role": "user", "content": args.user_prompt},
@@ -30,10 +30,13 @@ def main():
         messages= messages,
     )
 
-    if not response.usage == None:
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print(f" Response: {response.choices[0].message.content}")
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+
+        if response.usage is not None:
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+    print(f"Response: {response.choices[0].message.content}")
 
 
 if __name__ == "__main__":
