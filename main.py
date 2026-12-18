@@ -1,4 +1,5 @@
 import os
+import sys
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
@@ -30,7 +31,7 @@ def main():
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
 
-    while True:
+    for _ in range(20):
         response = client.chat.completions.create(
             model="openrouter/free",
             messages=messages,
@@ -42,12 +43,13 @@ def main():
             print(f"Prompt tokens: {response.usage.prompt_tokens}")
             print(f"Response tokens: {response.usage.completion_tokens}")
 
+        messages.append(message)
+
         if not message.tool_calls:
             if message.content:
                 print(f"Response: {message.content}")
             break
 
-        messages.append(message.model_dump(exclude_none=True))
         for tool_call in message.tool_calls:
             result_message = call_function(tool_call, args.verbose)
             if not result_message.get("content"):
@@ -57,6 +59,13 @@ def main():
             messages.append(result_message)
             if args.verbose:
                 print(f"-> {result_message['content']}")
+    else:
+        print(
+            "Error: Agent stopped after reaching the 20-iteration limit "
+            "without a final response.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 if __name__ == "__main__":
